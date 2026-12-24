@@ -1,0 +1,59 @@
+{
+  "eos_id": "eos2gw4",
+  "slug": "ersilia-compound-embedding",
+  "task": "Representation",
+  "subtask": "Featurization",
+  "status": "pointers_only",
+  "caveat": "The served network was fitted to the outputs of a teacher network, not to measured data. The teacher learned from ChEMBL bioactivity labels (FS-Mol), so benchmarks built from ChEMBL can overlap with its training data. The teacher's weights and outputs were not published.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "none",
+  "data_match": "none",
+  "libraries": [
+    {
+      "name": "chembl29-reference-library",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "Ersilia reference library: ChEMBL 29 molecules, standardised, unique, long SMILES removed (reference_library.csv in ersilia-os/groverfeat)",
+      "n_compounds": 1999381,
+      "label_type": "continuous",
+      "label_rule": "1,024 embedding values per molecule, computed by the teacher network; no unit",
+      "label_origin": "predicted",
+      "reason_code": "public_dataset",
+      "reason": "Public file of 118 MB in ersilia-os/groverfeat (Git LFS), so it is linked. It has the SMILES only. The teacher's embeddings, which are the labels, were not published.",
+      "dataset_url": "https://github.com/ersilia-os/groverfeat/blob/main/data/reference_library.csv",
+      "data_license": "CC-BY-SA-3.0",
+      "data_license_source": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+      "data_license_basis": "database-terms",
+      "evidence": "ersilia-os/compound-embedding README, phases 2 and 3, gen_efp_train.py and cli/train.py; ersilia-os/groverfeat data/README.md (chembl_29_chemreps.txt.gz); file downloaded and counted (1,999,381 rows, all unique, sha256 527d4986); efp.onnx in eosce 0.2.0, which the Dockerfile installs, is the file in ersilia-os/compound-embedding (same CRC-32)",
+      "confidence": "high",
+      "note": "This set trained the served network, which maps ECFP counts to the teacher's embedding. The training code uses rows 0 to 1,399,564 (70% of the file) for training and the next 320 for validation, so most likely about 1.4 million molecules trained the weights. The run of the served file is not recorded."
+    },
+    {
+      "name": "fs-mol",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "FS-Mol (Stanley et al. 2021), few-shot bioactivity tasks from ChEMBL 27; figshare 16941100 v1, fsmol.tar",
+      "n_compounds": 233786,
+      "label_type": "binarised",
+      "label_rule": "active or inactive in one assay (IC50 or EC50); the cut is the assay median, kept within pXC 5 to 7 for enzymes and 4 to 6 for other proteins, otherwise pXC 5",
+      "cut_chosen_by": "authors",
+      "label_origin": "measured",
+      "negatives": "measured",
+      "reason_code": "public_dataset",
+      "reason": "Public file of 4.9 GB on figshare, so it is linked.",
+      "dataset_url": "https://doi.org/10.6084/m9.figshare.16941100.v1",
+      "data_license": "CC-BY-SA-3.0",
+      "data_license_source": "https://github.com/microsoft/FS-Mol",
+      "data_license_basis": "database-terms",
+      "evidence": "ersilia-os/compound-embedding README, phase 1, cli/train.py and fs_mol/utils/protonet_utils.py; Stanley et al., NeurIPS 2021 Datasets and Benchmarks, section 3 and Table 1; file name and size from the figshare API",
+      "confidence": "high",
+      "note": "This set trained the teacher, a prototypical network on ECFP, Grover and Mordred inputs, not the served network directly. Only the training tasks were used to fit it. The compound count is for the authors' default list of 5,120 tasks (4,938 for training). The Ersilia code sets no task list, so it reads every training file in the download, and the authors list 26,868 training tasks in the complete set. The number used is not recorded. The GROVER network that made one of the teacher's inputs has its own pretraining set, which is recorded in eos7w6n; the served network does not run it."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README and provenance.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-24"
+  }
+}
